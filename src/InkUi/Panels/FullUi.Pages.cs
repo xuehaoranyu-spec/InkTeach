@@ -196,12 +196,20 @@ public sealed partial class FullUi
                     }
                     if (Ui.ChipsShown)
                     {
-                        for (int oi = 1; oi < CellOrder.Length; oi++)
+                        for (int oi = 1; oi < Ui.CellOrder.Length; oi++)
                         {
-                            int cell = CellOrder[oi];
+                            int cell = Ui.CellOrder[oi];
                             var cr = Ui.MoreChipRect(cell);
                             bool pinned = Ui._pinned[cell];
                             bool locked = !FullUi.CanUnpin(cell);
+                            // 正在被拖的那一格：原位画淡（"被拿起"），真身跟着指针画在最后。
+                            bool lifted = Ui._chipDragging && Ui._chipPress == cell;
+                            if (lifted)
+                            {
+                                var ghost = new Vortice.RawRectF(cr.MinX, cr.MinY, cr.MaxX, cr.MaxY);
+                                ctx.DrawRoundedRectangle(new RoundedRectangle(ghost, 8f, 8f), Ui.Brush(ctx, Ui.BorderCol), 1f);
+                                continue;
+                            }
                             var rr = new RoundedRectangle(new Vortice.RawRectF(cr.MinX, cr.MinY, cr.MaxX, cr.MaxY), 8f, 8f);
                             if (!locked && Ui._moreHover == MoreHitChip + cell)
                                 ctx.FillRoundedRectangle(rr, Ui.Brush(ctx, Ui.HoverCol));
@@ -214,10 +222,11 @@ public sealed partial class FullUi
                                               12f, Ui.Brush(ctx, Ui.MutedCol));
                             if (locked) Ui.DrawLockBadge(ctx, cr);
                         }
+                        Ui.DrawChipDrag(ctx);
                     }
                     else
                     {
-                        Ui._widgets.Text(ctx, "挑工具：切到「自定义」档，这里就能钉 / 取消钉",
+                        Ui._widgets.Text(ctx, "挑工具、拖动换位置：切到「自定义」档，这里就能钉 / 取消钉 / 拖动排序",
                                       new RectF
                                       {
                                           MinX = Ui.SettingsContentLeft(),
@@ -256,10 +265,11 @@ public sealed partial class FullUi
             for (int i = 0; i < 3; i++)
                 if (Ui.MoreProfileRect(i).Contains(x, y)) return MoreHitProfile + i;
             if (Ui.ChipsShown)
-                for (int oi = 1; oi < CellOrder.Length; oi++)
+                for (int oi = 1; oi < Ui.CellOrder.Length; oi++)
                 {
-                    int cell = CellOrder[oi];
-                    if (FullUi.CanUnpin(cell) && Ui.MoreChipRect(cell).Contains(x, y))
+                    // 锁定格（鼠标 / 更多）不能取消钉住，但可以拖动换位置，所以也要能命中。
+                    int cell = Ui.CellOrder[oi];
+                    if (Ui.MoreChipRect(cell).Contains(x, y))
                         return MoreHitChip + cell;
                 }
 

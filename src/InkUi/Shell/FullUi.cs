@@ -86,7 +86,7 @@ public sealed partial class FullUi : IOverlayUi
     /// 主条显示顺序（**唯一一份**）。所有用户都按这一份顺序；
     /// 以后用户自定义排序只改这份数据，不改上面的 Cell 身份。
     /// </summary>
-    private static readonly int[] CellOrder =
+    private static readonly int[] DefaultCellOrder =
     {
         (int)Cell.Ball, (int)Cell.Cursor, (int)Cell.Board,
         (int)Cell.Pen, (int)Cell.Highlighter, (int)Cell.Laser,
@@ -94,6 +94,12 @@ public sealed partial class FullUi : IOverlayUi
         (int)Cell.Select, (int)Cell.Capture, (int)Cell.Zoom, (int)Cell.Shapes, (int)Cell.Star,
         (int)Cell.Undo, (int)Cell.Redo, (int)Cell.More,
     };
+
+    /// <summary>
+    /// 当前显示顺序（默认 = <see cref="DefaultCellOrder"/>；用户在「设置 → 工具栏」里拖动后改它，
+    /// 落盘为 `cellOrder` 偏好）。**球永远在第 0 位**；只能换位置，不能增删格子。
+    /// </summary>
+    private int[] CellOrder { get; set; } = (int[])DefaultCellOrder.Clone();
 
     /// <summary>每一格属于哪一组（组之间画分隔线）。按身份查，和显示顺序无关。</summary>
     private static readonly int[] CellGroupOf =
@@ -136,6 +142,71 @@ public sealed partial class FullUi : IOverlayUi
 
     /// <summary>档位。</summary>
     private enum Profile { Mini = 0, Custom = 1, Full = 2 }
+
+    // ---- 用户自定义顺序（2026-12-02：设置 → 工具栏 里拖动换位置）------------------------
+    //
+    // 身份（Cell 枚举）与存档 key 一律不变，**只有显示顺序**变。落盘 `cellOrder` = 逗号分隔的
+    // 稳定 key（球不写、永远第 0 位）。读回时：认得的 key 按存的顺序排；没出现的格（比如升级后
+    // 新增的）按**默认顺序里它前一位**的后面插入，所以新格出现在它"该在"的位置，不会甩到最后。
+
+    private bool IsDefaultCellOrder()
+    {
+        if (CellOrder.Length != DefaultCellOrder.Length) return false;
+        for (int i = 0; i < CellOrder.Length; i++)
+            if (CellOrder[i] != DefaultCellOrder[i]) return false;
+        return true;
+    }
+
+    /// <summary>要写进偏好的字符串；默认顺序返回 null（不留键）。</summary>
+    private string CellOrderPref()
+    {
+        if (IsDefaultCellOrder()) return null;
+        var keys = new List<string>();
+        for (int i = 1; i < CellOrder.Length; i++) keys.Add(CellKeys[CellOrder[i]]);
+        return string.Join(",", keys);
+    }
+
+    private void ApplySavedCellOrder(string pref)
+    {
+        CellOrder = (int[])DefaultCellOrder.Clone();
+        if (string.IsNullOrWhiteSpace(pref)) return;
+        var result = new List<int> { (int)Cell.Ball };
+        foreach (var token in pref.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            int cell = Array.IndexOf(CellKeys, token.Trim());
+            if (cell > 0 && cell < Cells.Length && !result.Contains(cell)) result.Add(cell);
+        }
+        foreach (int cell in DefaultCellOrder)
+        {
+            if (result.Contains(cell)) continue;
+            int pos = Array.IndexOf(DefaultCellOrder, cell);
+            int insertAt = 1;
+            for (int k = pos - 1; k >= 0; k--)
+            {
+                int at = result.IndexOf(DefaultCellOrder[k]);
+                if (at >= 0) { insertAt = at + 1; break; }
+            }
+            result.Insert(Math.Min(insertAt, result.Count), cell);
+        }
+        CellOrder = result.ToArray();
+    }
+
+    /// <summary>
+    /// 把 <paramref name="cell"/> 挪到显示位置 <paramref name="newPos"/>（1..Length-1；球固定在 0）。
+    /// 返回 true = 顺序真的变了（调用方据此存盘 / 重画）。
+    /// </summary>
+    private bool MoveCellTo(int cell, int newPos)
+    {
+        int from = Array.IndexOf(CellOrder, cell);
+        if (from <= 0 || cell == (int)Cell.Ball) return false;
+        newPos = Math.Clamp(newPos, 1, CellOrder.Length - 1);
+        if (newPos == from) return false;
+        var list = new List<int>(CellOrder);
+        list.RemoveAt(from);
+        list.Insert(newPos, cell);
+        CellOrder = list.ToArray();
+        return true;
+    }
 
     /// <summary>
     /// 主条格表的版本。**每加一个新格就 +1**；老「完整版」靠它转「自定义」，
@@ -710,6 +781,9 @@ public sealed partial class FullUi : IOverlayUi
                 _pinned[cell] = false;
         }
 
+        // 用户拖动排过的显示顺序（按稳定 key 存；没有 / 坏了 = 默认顺序）。
+        ApplySavedCellOrder(_host.GetPref("cellOrder"));
+
         // **新增格子的迁移**：一般规则仍是"老用户不硬塞新格"（内部转自定义、
         // 旧格全钉、新格不钉）。**垃圾桶是唯一例外**（2026-11-15 用户定）：
         // 它是清屏的正式入口，所有用户都默认钉住；否则老用户会找不到。
@@ -798,6 +872,7 @@ public sealed partial class FullUi : IOverlayUi
         var off = new List<string>();
         for (int i = 1; i < _pinned.Length; i++) if (!_pinned[i]) off.Add(CellKeys[i]);
         _host.SetPref("unpinned", off.Count == 0 ? null : string.Join(",", off));
+        _host.SetPref("cellOrder", CellOrderPref());
         // 色带常开：默认关，只写"开了"这一种情况。
         _host.SetPref("railPin", _railPinned ? "1" : null);
         // 主条格表版本：每次加新格都要写，老用户的迁移靠它只跑一次。

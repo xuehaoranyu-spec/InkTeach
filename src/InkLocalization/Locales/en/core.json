@@ -280,6 +280,19 @@
     "只上传版本、语言、国家/地区、机型和性能；不含 IP、位置、账号、课件或屏幕内容；关闭后删除本机统计卡": "Uploads only version, language, country/region, model and performance; no IP, location, account, slides or screen content; turning it off deletes this device's stats card",
     "默认开启；设置 → 关于可关。\n不含 IP、位置、账号、课件或屏幕内容。": "On by default; turn off in Settings → About.\nNo IP, location, account, slides or screen content.",
     "匿名设备统计已开启；仅设备/性能，不含 IP/位置，设置 → 关于可关": "Anonymous device stats on; device/performance only, no IP/location. Turn off in Settings → About.",
-    "匿名设备统计默认关闭（欧盟/英国/瑞士）；设置 → 关于可开": "Anonymous device stats off by default (EU/UK/Switzerland); enable in Settings → About."
+    "匿名设备统计默认关闭（欧盟/英国/瑞士）；设置 → 关于可开": "Anonymous device stats off by default (EU/UK/Switzerland); enable in Settings → About.",
+    "屏幕放大": "Screen zoom",
+    "冻结当前屏幕：滚轮或双指缩放，放大后仍可书写；再点退出": "Freezes the screen: zoom with the wheel or two fingers and keep writing; click again to exit",
+    "请先关闭当前文档，再使用屏幕放大": "Close the current document before using screen zoom",
+    "放映中请用 PPT 自己的放大": "During a slideshow, use PowerPoint's own zoom",
+    "白板上不能用屏幕放大": "Screen zoom is not available on the whiteboard",
+    "屏幕放大失败：抓不到屏幕": "Screen zoom failed: could not capture the screen",
+    "屏幕放大失败：写不了临时文件": "Screen zoom failed: could not write the temporary file",
+    "屏幕放大失败：{0}": "Screen zoom failed: {0}",
+    "屏幕放大：滚轮或双指缩放，可直接书写；再点放大镜退出": "Screen zoom: use the wheel or two fingers to zoom, write directly; click the magnifier again to exit",
+    "挑工具、拖动换位置：切到「自定义」档，这里就能钉 / 取消钉 / 拖动排序": "Choose and reorder tools: switch to Custom to pin, unpin or drag them here",
+    "固定在工具条上；可拖动换位置": "Fixed on the toolbar; drag to move it",
+    "已钉在工具条上（点一下取消，拖动换位置）": "Pinned to the toolbar (click to unpin, drag to reorder)",
+    "点一下钉到工具条上（拖动换位置）": "Click to pin to the toolbar (drag to reorder)"
   }
 }
