@@ -121,6 +121,8 @@ internal static class IconAtlas
         //（Fluent 上游有 Library，但沿用"平行四边形 / 抛物线"那几位的既成做法——
         //  没进生成表的名字在这里自绘，别去手改 `Icons.g.cs`，那份脚本一重跑就没了）。
         if (name == "library") { DrawLibrary(ctx, x, y, size, brush); return; }
+        // 「屏幕放大」（2026-12-02）：放大镜 + 加号，同样自绘（不进生成表）。
+        if (name == "zoomIn" || name == "zoomInFilled") { DrawZoomIn(ctx, x, y, size, brush); return; }
 
         var geo = SvgPath.Get(PanelIcons.Get(name));
         if (geo == null) return;
@@ -1913,6 +1915,24 @@ internal static class IconAtlas
         ctx.DrawLine(new Vector2(7f, 5.5f), new Vector2(7f, 18.5f), brush, w, _round);
         ctx.DrawLine(new Vector2(12f, 5.5f), new Vector2(12f, 18.5f), brush, w, _round);
         ctx.DrawLine(new Vector2(17f, 5.5f), new Vector2(20f, 18.5f), brush, w, _round);
+
+        ctx.Transform = saved;
+    }
+
+    /// <summary>放大镜 + 加号：镜片圆环、斜手柄、镜内十字（24 网格，圆头，线宽对齐 regular）。</summary>
+    private static void DrawZoomIn(ID2D1DeviceContext ctx, float x, float y,
+                                   float size, ID2D1Brush brush)
+    {
+        var saved = ctx.Transform;
+        ctx.Transform = Matrix3x2.CreateScale(size / 24f)
+                      * Matrix3x2.CreateTranslation(x, y)
+                      * saved;
+
+        const float w = 1.9f;
+        ctx.DrawEllipse(new Ellipse(new Vector2(10f, 10f), 6.4f, 6.4f), brush, w);
+        ctx.DrawLine(new Vector2(14.8f, 14.8f), new Vector2(20.4f, 20.4f), brush, w + 0.4f, _round);
+        ctx.DrawLine(new Vector2(7.2f, 10f), new Vector2(12.8f, 10f), brush, w, _round);
+        ctx.DrawLine(new Vector2(10f, 7.2f), new Vector2(10f, 12.8f), brush, w, _round);
 
         ctx.Transform = saved;
     }

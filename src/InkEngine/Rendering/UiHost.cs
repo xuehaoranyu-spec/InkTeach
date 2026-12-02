@@ -169,6 +169,7 @@ internal sealed class UiHost : IUiHost, IEngineCommands
     public void ToggleDocPan() => _engine.ToggleDocPanFromUi();
     public void SetDocZoom(float zoom) => _engine.SetDocZoomFromUi(zoom);
     public void DocZoomIn() => _engine.DocZoomIn();
+    public void ToggleScreenZoom() => _engine.ToggleScreenZoomFromUi();
     public void DocZoomOut() => _engine.DocZoomOut();
     public void SetKeyboardMode(bool on) => _engine.SetKeyboardMode(on);
     public void SetAutoStart(bool on) => _engine.SetAutoStartFromUi(on);

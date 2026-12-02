@@ -2920,7 +2920,7 @@ internal sealed partial class App
                       (setTile45.MinY + setTile45.MaxY) * 0.5f * DpiScale);   // 设置子页（档位/宫格在这页）
         SettleFrames(250);
 
-        Check("完整档是 16 格", ui.VisibleCountForTest == 16, $"显示 {ui.VisibleCountForTest} 格");
+        Check("完整档是 17 格", ui.VisibleCountForTest == 17, $"显示 {ui.VisibleCountForTest} 格");
         // 2026-11-15 新顺序：画笔、荧光笔、激光笔、文本、橡皮、垃圾桶，
         // 后面才是选择 / 截屏 / 图形 / 收藏 / 撤销 / 重做 / 更多。
         // 身份下标仍是旧的稳定值（7 = 文本、6 = 橡皮、15 = 垃圾桶），
@@ -3033,7 +3033,7 @@ internal sealed partial class App
         ClickPhysical((fullSeg.MinX + fullSeg.MaxX) * 0.5f * DpiScale,
                       (fullSeg.MinY + fullSeg.MaxY) * 0.5f * DpiScale);
         SettleFrames(250);
-        Check("切回完整档", ui.VisibleCountForTest == 16, $"显示 {ui.VisibleCountForTest} 格");
+        Check("切回完整档", ui.VisibleCountForTest == 17, $"显示 {ui.VisibleCountForTest} 格");
 
         // 取消钉住"图形"（下标 10）：档位自动变成自定义，主条上少一格。
         // ⚠ 宫格**只在自定义档显示**（2026-10-02 拍板），所以先切到自定义档再点宫格。

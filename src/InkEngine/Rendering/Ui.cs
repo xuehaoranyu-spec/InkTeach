@@ -526,6 +526,8 @@ public interface IEngineCommands
     void SetDocZoom(float zoom);
     /// <summary>放大一档（50/75/100/125/150/200）。文档没开时是空操作。</summary>
     void DocZoomIn();
+    /// <summary>屏幕放大：冻结当前屏幕 → 滚轮 / 双指缩放 → 照常书写；再调一次退出（切换）。</summary>
+    void ToggleScreenZoom();
     /// <summary>缩小一档（到 50% 就停）。文档没开时是空操作。</summary>
     void DocZoomOut();
     /// <summary>临时开关批注键盘模式（取色板色值输入框要收键盘）。</summary>
@@ -1245,6 +1247,8 @@ public readonly struct UiState
     /// 只在文档开着时有意义：关文档 / 换工具 / 进穿透都会把它关掉（见引擎）。
     /// </summary>
     public bool DocPanMode { get; init; }
+    /// <summary>屏幕放大（冻结屏幕）开着：主条放大镜那格亮起。</summary>
+    public bool ScreenZoomActive { get; init; }
     /// <summary>
     /// 文档缩放档（1 = 100%，范围 50%~300%；"适合整页"可到 40%）。**只在文档开着时有意义**，关文档回到 1。
     ///

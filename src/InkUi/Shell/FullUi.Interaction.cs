@@ -2186,6 +2186,11 @@ public sealed partial class FullUi
                 cmd.Clear();
                 _actionFlashUntil = _host.NowMs + 260;
                 break;
+            case 16:
+                // 屏幕放大：冻结当前屏幕，之后滚轮 / 双指缩放、照常书写；再点一次退出。
+                // 不换工具、不收设置条（引擎侧进入时自己切到笔）。
+                cmd.ToggleScreenZoom();
+                break;
         }
         Invalidate();
     }
