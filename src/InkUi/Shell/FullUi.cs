@@ -57,6 +57,7 @@ public sealed partial class FullUi : IOverlayUi
         Redo = 13,
         More = 14,
         Trash = 15,
+        Zoom = 16,              // 屏幕放大（2026-12-02，v7）
     }
 
     // 下标 = Cell 的值（**身份表**，不要为了排序改这里；排序看 CellOrder）。
@@ -78,6 +79,7 @@ public sealed partial class FullUi : IOverlayUi
         ("redo",      "redoFilled",      "重做"),
         ("more",      "moreFilled",      "更多"),
         ("delete",    "delete",          "清空本页（可撤销）"),
+        ("zoomIn",    "zoomInFilled",    "屏幕放大"),
     };
 
     /// <summary>
@@ -89,7 +91,7 @@ public sealed partial class FullUi : IOverlayUi
         (int)Cell.Ball, (int)Cell.Cursor, (int)Cell.Board,
         (int)Cell.Pen, (int)Cell.Highlighter, (int)Cell.Laser,
         (int)Cell.Text, (int)Cell.Eraser, (int)Cell.Trash,
-        (int)Cell.Select, (int)Cell.Capture, (int)Cell.Shapes, (int)Cell.Star,
+        (int)Cell.Select, (int)Cell.Capture, (int)Cell.Zoom, (int)Cell.Shapes, (int)Cell.Star,
         (int)Cell.Undo, (int)Cell.Redo, (int)Cell.More,
     };
 
@@ -102,6 +104,7 @@ public sealed partial class FullUi : IOverlayUi
         4, 4,           // Undo, Redo
         5,              // More
         2,              // Trash（身份在末尾，视觉上排在橡皮后）
+        3,              // Zoom（身份在末尾，视觉上排在截屏后）
     };
 
     /// <summary>
@@ -112,7 +115,7 @@ public sealed partial class FullUi : IOverlayUi
     {
         "ball", "cursor", "board", "pen", "highlighter", "laser", "eraser",
         "text", "select", "capture", "shapes", "star", "undo", "redo", "more",
-        "trash",
+        "trash", "zoom",
     };
 
     /// <summary>v2 落盘顺序（收藏追加在最右）。老配置的数字只在这个顺序里解释。</summary>
@@ -127,7 +130,7 @@ public sealed partial class FullUi : IOverlayUi
     // 三档（用户定的默认是"完整档"）：
     //   · 极简 = 一条**短胶囊**，固定五格（球 + 鼠标 + 画笔 + 橡皮 + 更多）；
     //   · 自定义 = 老师自己钉的那份集合（默认＝全部；最少可到球 + 鼠标 + 更多）；
-    //   · 完整 = 全部十六格（2026-11-15 加垃圾桶）。
+    //   · 完整 = 全部十七格（2026-11-15 加垃圾桶，2026-12-02 加屏幕放大）。
     // 规则一条：**极简与自定义都必须是完整档顺序的子序列**——同一个工具在哪一档里
     // 都在同一个相对位置，来回切档不用重新找。
 
@@ -139,12 +142,12 @@ public sealed partial class FullUi : IOverlayUi
     /// 不把新格硬塞进老用户的工具条（用户 2026-10-25 定的硬规则）。
     /// v3 只重排（收藏挪到截屏后），不新增格子；老配置按稳定 key 迁移钉住状态。
     /// </summary>
-    private const int CellsVersion = 6;
+    private const int CellsVersion = 7;
 
     /// <summary>每一格从哪个版本开始存在（和 <see cref="CellKeys"/> 对齐）。</summary>
     private static readonly int[] CellSinceVersion =
     {
-        0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0, 6,
+        0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0, 6, 7,
     };
 
     // 极简固定 5 格：球 + 鼠标 + 画笔 + 橡皮 + 更多。

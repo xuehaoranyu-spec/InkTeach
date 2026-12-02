@@ -1324,6 +1324,7 @@ public sealed partial class FullUi
             8 => st.Tool == Tool.Marquee,
             9 => st.Tool == Tool.Capture,
             10 => st.LibraryOpen && st.LibraryShapesTab,
+            16 => st.ScreenZoomActive,
             _ => false,
         };
     }
@@ -1585,6 +1586,7 @@ public sealed partial class FullUi
                 13 => (c.Tip, Key(KeyAction.Redo), ""),
                 14 => (c.Tip, "", UpdateAvailable ? "有新版本，点开去「检查更新」" : "课堂工具、墨迹、设置都在这儿"),
                 15 => (c.Tip, Key(KeyAction.Clear), "只清当前页 / 当前幻灯片 / 当前这一屏；可撤销"),
+                16 => (c.Tip, "", "冻结当前屏幕：滚轮或双指缩放，放大后仍可书写；再点退出"),
                 _ => default,
             };
         }

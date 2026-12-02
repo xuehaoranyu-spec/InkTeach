@@ -246,6 +246,7 @@ public partial class InkEngine
         UpdateText = UpdateText,
         InkStatus = InkStatus,                  // 界面「墨迹」页的状态行
         DocOpen = DocView.IsOpen,
+        ScreenZoomActive = ScreenZoomActive,    // 屏幕放大（冻结屏幕）开着
         DocPanMode = DocPanMode,                // 文档开着时主条那格画手 / 亮不亮（2026-11-15）
         DocZoom = DocZoom,                      // 文档缩放档（1 = 100%；v1 只缩文档）
         DocResumeVisible = DocResumeVisible,    // 「上次看到第 N 页」卡（跨会话；没文档恒 false）

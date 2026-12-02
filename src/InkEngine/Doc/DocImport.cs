@@ -540,7 +540,7 @@ public partial class InkEngine
     /// 打开一批图片：每张按屏宽铺页（超长图按 1 屏高切片），纵向一叠。
     /// 只有"读尺寸"这一步是现在做的（很快）；页位图到进视口才会生成（惰性）。
     /// </summary>
-    internal string OpenImageDocument(IReadOnlyList<string> files)
+    internal string OpenImageDocument(IReadOnlyList<string> files, bool recordRecent = true)
     {
         var specs = new List<DocPages.Spec>();
         var opened = new List<string>(files.Count);       // 真的读出来的那些（最近文档只记它们）
@@ -564,7 +564,7 @@ public partial class InkEngine
 
         string title = files.Count == 1 ? System.IO.Path.GetFileName(files[0]) : $"{ok} 张图片";
         StartDocView(specs, title, DocStore.KeyOf(files));
-        RecordRecentDoc(opened);           // 最近文档：一组图片算一份（读不了的别记）
+        if (recordRecent) RecordRecentDoc(opened);   // 最近文档：一组图片算一份（读不了的别记）
         if (bad > 0) Console.WriteLine($"    [文档] 有 {bad} 个文件读不了，已跳过");
         return null;
     }
@@ -793,6 +793,9 @@ public partial class InkEngine
         // 白板是**另一张纸**：文档的开关不动它——打开时替你把它收过一次（好让你看见文档），
         // 这里不回补（想要白板再点一下那一格就行）。
         DocStoreKey = "";
+
+        // 屏幕放大的冻结图：不管从哪条路关的文档，临时 PNG 都在这里一并删（补丁线程 / 缓存已放）。
+        if (_screenZoomTemp != null) { TryDeleteTemp(_screenZoomTemp); _screenZoomTemp = null; }
 
         SetInkStatus($"已关闭文档：{title}");
         Console.WriteLine($"[文档] 已关闭：{title}（批注已存；页位图 / 解码缓存 / PDF 文档都已释放）");
