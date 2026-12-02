@@ -59,6 +59,8 @@ public static class Loc
 {
     public const string SourceCode = "zh-CN";
     public const string SystemCode = "system";
+    /// <summary>Language used when the user has not chosen one.</summary>
+    public const string DefaultCode = "en";
 
     // 用户 2026-11-13 定：目标语言**冻结在这 10 个**，不再新增。
     // 加语言前先问产品；不要顺手往这里塞（每加一个都要 UI/字体/排版验收）。
@@ -86,7 +88,7 @@ public static class Loc
     public static IReadOnlyCollection<string> Missing => _missing;
 
     /// <summary>设置里保存的值：system / en / zh-CN / ja …</summary>
-    public static string PrefCode { get; private set; } = SystemCode;
+    public static string PrefCode { get; private set; } = DefaultCode;
 
     /// <summary>实际解析出来的语言（system 已经解析成具体 code）。</summary>
     public static string CurrentCode { get; private set; } = SourceCode;
@@ -268,11 +270,14 @@ public static class Loc
 
     private static string NormalizePref(string pref)
     {
-        if (string.IsNullOrWhiteSpace(pref) || string.Equals(pref, SystemCode, StringComparison.OrdinalIgnoreCase))
+        // Default language is English: an unset preference means "en".
+        // "system" is still honoured when the user explicitly picks it.
+        if (string.IsNullOrWhiteSpace(pref)) return DefaultCode;
+        if (string.Equals(pref, SystemCode, StringComparison.OrdinalIgnoreCase))
             return SystemCode;
         string installer = FromInstallerLanguage(pref);
         if (installer != null && Info(installer) != null) return installer;
-        return Info(pref) != null ? Info(pref).Code : SystemCode;
+        return Info(pref) != null ? Info(pref).Code : DefaultCode;
     }
 
     private static string NormalizeCode(string code)
