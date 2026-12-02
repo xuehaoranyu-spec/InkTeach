@@ -110,11 +110,18 @@ internal static class UpdateFeed
     /// </summary>
     public static string Url = "";
 
+    /// <summary>在线更新总开关。**false = 完全不联网更新**（见 <see cref="HasAnySource"/>）。</summary>
+    public static readonly bool OnlineUpdateEnabled = false;   // 不用 const：避免「检测到无法访问的代码」告警
+
     /// <summary>有没有可用的更新源（用户配置的算一条；候选表里未填写的会跳过）。</summary>
     public static bool HasAnySource
     {
         get
         {
+            // 在线更新已整体停用（2026-12-02，用户要求）：永远没有更新源 → 不联网查、不下载、
+            // 不弹更新提示。自动检查（MaybeAutoCheckUpdate）与手动检查（CheckUpdateFromUi）
+            // 都先问这里，所以这一处就是总闸；要恢复把下面这行删掉即可。
+            if (!OnlineUpdateEnabled) return false;
             if (Url.Length > 0) return true;
             foreach (var s in Sources)
                 if (!string.IsNullOrWhiteSpace(s.Url) && !s.Url.Contains("<账号>")) return true;

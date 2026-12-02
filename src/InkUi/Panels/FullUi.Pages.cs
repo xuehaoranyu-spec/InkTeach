@@ -133,13 +133,6 @@ public sealed partial class FullUi
             for (int i = 0; i < MoreBottomTiles.Length; i++)
                 Ui.DrawHubTile(ctx, Ui.HubBottomRect(i), MoreBottomTiles[i].Label, true, MoreBottomTiles[i].Danger,
                                MoreHitBottom + i);
-
-            // 新版本红点：面板已经打开时落在「检查更新」这一格上（主条那颗此时被遮住）。
-            if (Ui.UpdateAvailable)
-            {
-                var tr = Ui.HubBottomRect(2);
-                Ui.DrawUpdateDot(ctx, new Vector2(tr.MaxX - 8f, tr.MinY + 8f), 4.5f, 1f);
-            }
         }
 
         protected override int HitCode(float x, float y)

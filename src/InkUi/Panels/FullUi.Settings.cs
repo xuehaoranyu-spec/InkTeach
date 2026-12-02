@@ -2418,7 +2418,7 @@ public sealed partial class FullUi
     private const int MoreHitChip = 30;       // 30+cell（钉住宫格；只有自定义档显示）
     private const int MoreHitRow = 60;        // 60+Rows 下标（设置子页的行）
     private const int MoreHitTile = 140;      // 140+启动器格子（0..5：计时/点名/分组 保存/打开/回放）
-    private const int MoreHitBottom = 200;    // 200+底栏（0..4：设置/日志/检查更新/重启/退出）
+    private const int MoreHitBottom = 200;    // 200+底栏（0..3：设置/日志/重启/退出；「检查更新」2026-12-02 随在线更新移除）
     private const int MoreHitRecentPageRow = 220;  // 220..231「最近文档」页：section*4 + row（避开 200..204 与 300+）
     private const int MoreHitLogNote = 300;   // 「日志与反馈」：问题输入框
     private const int MoreHitLogUpload = 301; // 上传日志
