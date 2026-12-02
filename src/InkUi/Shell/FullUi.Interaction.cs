@@ -476,9 +476,8 @@ public sealed partial class FullUi
     {
         0 => "more.bottom.settings",
         1 => "more.bottom.log",
-        2 => "more.bottom.checkUpdate",
-        3 => "more.bottom.restart",
-        4 => "more.bottom.quit",
+        2 => "more.bottom.restart",
+        3 => "more.bottom.quit",
         _ => $"more.bottom.{i}",
     };
 
@@ -780,7 +779,6 @@ public sealed partial class FullUi
     {
         ("设置", "外观 / 书写 / 墨迹 / 工具条，都在里面", false),
         ("日志", "上传运行日志给开发；加群反馈也在这里", false),
-        ("检查更新", "当前 v{0}；有新版本会提示，也可以直接应用更新", false),
         ("重启软件", "像电脑重启：不恢复本次板书（自动存档还在）", false),
         ("退出", "关掉批注（会先把键位落盘）", true),
     };
@@ -1121,15 +1119,9 @@ public sealed partial class FullUi
                 _moreH.To(MoreLogH(), Tokens.MoreOpenMs);
                 Invalidate();
                 break;
-            case 2:
-                var stage = _host.State.UpdateStage;
-                if (stage == UpdateStage.Available) _host.Commands.ApplyUpdate();
-                else if (stage != UpdateStage.Downloading && stage != UpdateStage.Ready)
-                    _host.Commands.CheckUpdate();
-                Invalidate();
-                break;
-            case 3: _host.Commands.Restart(); break;   // 像电脑重启：不写会话暂存，板书不接回来（引擎语义见 RestartFromUi）
-            case 4: _host.Commands.Quit(); break;
+            // （原第 2 格「检查更新」随在线更新一起移除，2026-12-02；后面两格前移。）
+            case 2: _host.Commands.Restart(); break;   // 像电脑重启：不写会话暂存，板书不接回来（引擎语义见 RestartFromUi）
+            case 3: _host.Commands.Quit(); break;
         }
     }
 

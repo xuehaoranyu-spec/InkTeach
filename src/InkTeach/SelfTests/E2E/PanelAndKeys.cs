@@ -2353,12 +2353,12 @@ internal sealed partial class App
                     || t.MinY < moreRect.MinY || t.MaxY > moreRect.MaxY) tilesOk = false;
             }
             bool bottomOk = true;
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 4; i++)
             {
                 var t = ui.HubBottomRectForTest(i);
                 if (t.IsEmpty || t.MaxX > moreRect.MaxX || t.MaxY > moreRect.MaxY) bottomOk = false;
             }
-            Check("启动器：十格（课堂 5 ＋ 墨迹 5）＋ 底栏五格都在面板内", tilesOk && bottomOk,
+            Check("启动器：十格（课堂 5 ＋ 墨迹 5）＋ 底栏四格都在面板内", tilesOk && bottomOk,
                   $"面板 {moreRect.MaxX - moreRect.MinX:F0}×{moreRect.MaxY - moreRect.MinY:F0}");
             Check("启动器：文本框已钉在主条，更多里不再重复",
                   ui.HubTileRectForTest(10).IsEmpty,
@@ -2369,8 +2369,8 @@ internal sealed partial class App
             // 没有用例敢"真点退出"（点了测试进程就退了），所以改钉**命中码**：
             // 每一个格心都必须返回它自己的编号；以后再加/挪格子漏改命中表，这条当场红。
             bool hitOk = true;
-            string hitDetail = "5/5";
-            for (int i = 0; i < 5; i++)
+            string hitDetail = "4/4";
+            for (int i = 0; i < 4; i++)
             {
                 var t = ui.HubBottomRectForTest(i);
                 int code = ui.MoreHitAtForTest((t.MinX + t.MaxX) * 0.5f, (t.MinY + t.MaxY) * 0.5f);
@@ -2381,7 +2381,7 @@ internal sealed partial class App
                     break;
                 }
             }
-            Check("启动器：底栏每一格都进命中表（含第 5 格「退出」）", hitOk, hitDetail);
+            Check("启动器：底栏每一格都进命中表（含第 4 格「退出」）", hitOk, hitDetail);
 
             // ---- 「最近文档」：主页那条已删除，改成第 7 格的独立页 ----
             // 判据只用"数得出来的东西"：格子文案/可用/位置、主页高度、页内分组条数、
@@ -3686,10 +3686,10 @@ internal sealed partial class App
         // 2026-09-19 把「学科工具」换成坐标系/数轴/网格三行），
         // 写死下标的话每插一次就要改一处引用，而且点错行时红的是那条断言本身
         // （"点重启没反应"）——2026-09-19 就是这么又红了一次。
-        // 「重启软件」现在在启动器的底栏（设置/日志/检查更新/重启/退出 五格之一；2026-10-17 加「日志」后后移一格）
+        // 「重启软件」现在在启动器的底栏（设置/日志/重启/退出 四格之一；2026-12-02 检查更新移除）
         ui.SetMorePageForTest(0);       // 测试钩子：退回启动器主页
         SettleFrames(150);
-        var restartTile = ui.HubBottomRectForTest(3);
+        var restartTile = ui.HubBottomRectForTest(2);
         Check("自检能按格找到「重启软件」（底栏固定位）",
               restartTile.MaxY > restartTile.MinY, $"格高 {restartTile.MaxY - restartTile.MinY:F0}");
         // 造一个"上次崩溃抢救留下的残留"，并清掉自动存档从零开始：
