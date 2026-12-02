@@ -1544,7 +1544,9 @@ public sealed partial class FullUi
             {
                 int cell = hit - MoreHitChip;
                 return (Cells[cell].Tip, "",
-                        _pinned[cell] ? "已钉在工具条上（点一下取消）" : "点一下钉到工具条上");
+                        !CanUnpin(cell) ? "固定在工具条上；可拖动换位置"
+                        : _pinned[cell] ? "已钉在工具条上（点一下取消，拖动换位置）"
+                        : "点一下钉到工具条上（拖动换位置）");
             }
             if (hit >= MoreHitProfile && hit < MoreHitProfile + 3)
                 return (ProfileName(hit - MoreHitProfile), "", "切到这一档");

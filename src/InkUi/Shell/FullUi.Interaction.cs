@@ -520,6 +520,7 @@ public sealed partial class FullUi
         _rail.To(0f, Tokens.RailMs);
 
         _moreOpen = true;
+        ChipDragCancel();
         SetMorePage(MorePage.Home, push: false);   // 每次打开都回启动器（肌肉记忆：底栏永远同一处）
         _settingsScroll = 0f;
         _settingsScrollDrag = false;
@@ -542,6 +543,7 @@ public sealed partial class FullUi
         _host?.TextInput?.Commit();
         if (_host?.State.LogNoteEditing == true) _host.Commands.EndLogNoteEdit(true);
         _moreOpen = false;
+        ChipDragCancel();
         _moreHover = MoreHitNone;
         _morePress = -1;
         _settingsScrollDrag = false;
@@ -1435,7 +1437,12 @@ public sealed partial class FullUi
             // 区间必须**按表的长度收口**：宫格 30+1..30+12、行 60+0..60+8、启动器格子 140+0..140+5。
             // 写宽了就会串段——历史上宫格写成 +32 吃过行的 60/61（TogglePin 越界抛异常，自检当场红）。
             if (hit >= MoreHitChip && hit <= MoreHitChip + Cells.Length - 1)
-            { TogglePin(hit - MoreHitChip); return true; }
+            {
+                // 宫格格子：**按下只记起点**——松手没拖 = 钉 / 取消钉；拖过阈值 = 换位置（见 ChipDrag*）。
+                ChipDragBegin(hit - MoreHitChip, p);
+                Invalidate();
+                return true;
+            }
             // 行/格子按下时**存原始命中码**，抬起时比对同一个码（同一套手感）。
             // 触摸/笔按住不动 = 长按候选（到点出提示、松手不执行）；鼠标照旧。
             bool pressRow = false;
@@ -1656,6 +1663,7 @@ public sealed partial class FullUi
                 ApiPointerMove(p.X, p.Y);
                 return true;
             }
+            if (_chipPress >= 0 && ChipDragMove(p)) return true;
             if (_settingsScrollDrag && _morePage == MorePage.Settings)
             {
                 DragSettingsScrollbar(p.Y);
@@ -1790,6 +1798,7 @@ public sealed partial class FullUi
             _langMenuPress = -1;
             _langMenuDragged = false;
             _settingsScrollDrag = false;
+            ChipDragCancel();
             Invalidate();
         }
         if (!_hoverInside) return;
@@ -1909,6 +1918,7 @@ public sealed partial class FullUi
                 Invalidate();
                 return true;
             }
+            if (_chipPress >= 0) { ChipDragEnd(e.X, e.Y); return true; }
             int hit = MoreHitAt(e.X, e.Y);
             int pressed = _morePress;
             _morePress = -1;

@@ -4,6 +4,7 @@
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
+using InkLocalization;
 
 namespace InkEngine;
 
@@ -41,9 +42,9 @@ public partial class InkEngine
 
     private void EnterScreenZoom()
     {
-        if (DocView.IsOpen) { SetInkStatus("请先关闭当前文档，再使用屏幕放大"); return; }
-        if (PptMode) { SetInkStatus("放映中请用 PPT 自己的放大"); return; }
-        if (BoardOn) { SetInkStatus("白板上不能用屏幕放大"); return; }
+        if (DocView.IsOpen) { SetInkStatus(Loc.Tr("请先关闭当前文档，再使用屏幕放大")); return; }
+        if (PptMode) { SetInkStatus(Loc.Tr("放映中请用 PPT 自己的放大")); return; }
+        if (BoardOn) { SetInkStatus(Loc.Tr("白板上不能用屏幕放大")); return; }
 
         int w = Native.GetSystemMetrics(0);      // 主屏物理像素（文档页就锚在主屏上）
         int h = Native.GetSystemMetrics(1);
@@ -54,7 +55,7 @@ public partial class InkEngine
                 bgra = ScreenCapture.Grab(0, 0, w, h);
         }
         catch (Exception ex) { Console.WriteLine("[屏幕放大] 抓屏异常：" + ex.Message); bgra = null; }
-        if (bgra == null) { SetInkStatus("屏幕放大失败：抓不到屏幕"); return; }
+        if (bgra == null) { SetInkStatus(Loc.Tr("屏幕放大失败：抓不到屏幕")); return; }
 
         string path = null;
         try
@@ -67,18 +68,18 @@ public partial class InkEngine
         {
             Console.WriteLine("[屏幕放大] 写临时图失败：" + ex.Message);
             TryDeleteTemp(path);
-            SetInkStatus("屏幕放大失败：写不了临时文件");
+            SetInkStatus(Loc.Tr("屏幕放大失败：写不了临时文件"));
             return;
         }
 
         string err = OpenImageDocument(new[] { path }, recordRecent: false);
-        if (err != null) { TryDeleteTemp(path); SetInkStatus("屏幕放大失败：" + err); return; }
+        if (err != null) { TryDeleteTemp(path); SetInkStatus(Loc.T("屏幕放大失败：{0}", err)); return; }
 
         _screenZoomTemp = path;
         DocStoreKey = "";                       // 冻结画面的墨迹不落盘（临时图，下次不会再有）
         PrepareAnnotateAfterOpen();             // 退穿透 + 切到笔：放大后马上能写
         SetDocZoomFromUi(ScreenZoomStart);      // 围绕屏幕中心放大
-        SetInkStatus("屏幕放大：滚轮或双指缩放，可直接书写；再点放大镜退出");
+        SetInkStatus(Loc.Tr("屏幕放大：滚轮或双指缩放，可直接书写；再点放大镜退出"));
         Console.WriteLine($"[屏幕放大] 进入（{w}×{h}，{ScreenZoomStart * 100:F0}%）");
     }
 
